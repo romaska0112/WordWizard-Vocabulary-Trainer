@@ -1,0 +1,69 @@
+import json
+import random
+
+FILE_NAME = "vocab.json"
+
+def load_vocab():
+    try:
+        with open(FILE_NAME, "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+def save_vocab(vocab):
+    with open(FILE_NAME, "w") as f:
+        json.dump(vocab, f, indent=4)
+
+def add_word(vocab):
+    word = input("Enter new word: ").strip().lower()
+    translation = input("Enter translation: ").strip().lower()
+
+    if word in vocab:
+        print(f"❗ Word '{word}' already exists.")
+    else:
+        vocab[word] = translation
+        print(f"✅ Added word '{word}' with translation '{translation}'.")
+
+def quiz(vocab):
+    if not vocab:
+        print("📭 No words to quiz. Add some first.")
+        return
+
+    words = list(vocab.items())
+    random.shuffle(words)
+
+    score = 0
+    for word, translation in words:
+        answer = input(f"What is the translation of '{word}'? ").strip().lower()
+        if answer == translation:
+            print("✅ Correct!")
+            score += 1
+        else:
+            print(f"❌ Wrong. Correct answer is '{translation}'.")
+
+    print(f"\n📊 Quiz finished! Your score: {score}/{len(words)}")
+
+def main():
+    vocab = load_vocab()
+
+    while True:
+        print("\n=== WordWizard – Vocabulary Trainer ===")
+        print("1 - Add new word")
+        print("2 - Quiz me")
+        print("3 - Exit")
+
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            add_word(vocab)
+            save_vocab(vocab)
+        elif choice == "2":
+            quiz(vocab)
+        elif choice == "3":
+            print("🧙‍♂️ Keep learning! Goodbye!")
+            break
+        else:
+            print("❌ Invalid option. Try again.")
+
+if __name__ == "__main__":
+    main()
